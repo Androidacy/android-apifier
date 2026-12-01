@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.3
+
+### Fixed
+
+- Creating a client no longer fails when a Cronet provider throws while reporting whether it is
+  enabled (Play Services' provider does this under Robolectric). That provider is reported as
+  `FAILED` and selection moves on to the next one.
+
 ## 3.0.2
 
 ### Fixed

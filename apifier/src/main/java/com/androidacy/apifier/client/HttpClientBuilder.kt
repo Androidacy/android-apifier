@@ -82,7 +82,16 @@ class HttpClientBuilder(
         report: MutableMap<String, String>
     ): CronetProvider? {
         val provider = providers.firstOrNull { it.name == name }
-        if (provider == null || !provider.isEnabled) {
+        if (provider == null) {
+            report[name] = absentStatus
+            return null
+        }
+        val enabled = runCatching { provider.isEnabled }.getOrNull()
+        if (enabled == null) {
+            report[name] = PROVIDER_FAILED
+            return null
+        }
+        if (!enabled) {
             report[name] = absentStatus
             return null
         }

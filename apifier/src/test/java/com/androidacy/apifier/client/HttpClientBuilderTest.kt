@@ -64,6 +64,20 @@ class HttpClientBuilderTest {
     }
 
     @Test
+    fun aProviderThrowingFromIsEnabledIsSkipped() {
+        // GMS throws GooglePlayServicesMissingManifestValueException here under Robolectric
+        val gms = FakeCronetProvider(
+            context, "Google-Play-Services-Cronet-Provider", "141.0.7340.3",
+            enabledError = IllegalStateException("missing manifest value")
+        )
+        val appPackaged = FakeCronetProvider(context, CronetProvider.PROVIDER_NAME_APP_PACKAGED, "1.0")
+        val builder = buildWith(gms, appPackaged)
+
+        assertEquals("FAILED", builder.providerReport["Google-Play-Services-Cronet-Provider"])
+        assertEquals("IN_USE", builder.providerReport["App-Packaged-Cronet-Provider:1.0"])
+    }
+
+    @Test
     fun anUnderVersionProviderIsReportedTooOld() {
         val gms = FakeCronetProvider(context, "Google-Play-Services-Cronet-Provider", "100.0.0.0")
         val builder = buildWith(gms)
@@ -129,7 +143,8 @@ private class FakeCronetProvider(
     context: Context,
     private val providerName: String,
     private val providerVersion: String?,
-    private val realEngine: Boolean = false
+    private val realEngine: Boolean = false,
+    private val enabledError: RuntimeException? = null
 ) : CronetProvider(context) {
     private val delegate: CronetProvider? = if (realEngine) {
         Class.forName("org.chromium.net.impl.JavaCronetProvider")
@@ -144,5 +159,5 @@ private class FakeCronetProvider(
 
     override fun getName(): String = providerName
     override fun getVersion(): String = providerVersion ?: throw IllegalStateException("no version")
-    override fun isEnabled(): Boolean = true
+    override fun isEnabled(): Boolean = enabledError?.let { throw it } ?: true
 }
