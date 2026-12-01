@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.Androidacy:android-apifier:3.0.2'
+    implementation 'com.github.Androidacy:android-apifier:3.0.3'
 }
 ```
 

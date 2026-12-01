@@ -101,7 +101,7 @@ afterEvaluate {
                 artifact(dokkaJavadocJar)
                 groupId = "com.github.Androidacy"
                 artifactId = "android-apifier"
-                version = "3.0.2"
+                version = "3.0.3"
 
                 pom {
                     name.set("Android Apifier")
